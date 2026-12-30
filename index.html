@@ -774,7 +774,7 @@
               <button class="btn btn-outline btn-sm" onclick="copyGasCode()">📋 Copy Code.gs</button>
             </div>
             <pre class="code-box" id="gasCodeBox">const FOLDER_NAME = 'TaoDeThiPro_Data';
-const SECRET_TOKEN = 'DOI_MA_TOKEN_CUA_BAN';
+const SECRET_TOKEN = 'lamgicomatkhau';
 
 function getOrCreateFolder(name) {
   const it = DriveApp.getFoldersByName(name);
@@ -1272,7 +1272,7 @@ function doPost(e) {
 
     async function syncToDrive() {
       saveSettings();
-      if (!state.settings.gasUrl) return toast('Hãy nhập Web App URL trong mục Cài đặt & Google Drive!');
+      if (!state.settings.gasUrl) return toast('https://script.google.com/macros/s/AKfycbwU9-aeaeQD6n55mXdIeuzI2bvRyQZ5Bt_Cs9aBdTH1M_I_kKQRM0bdbMHZiNwDAvWv/exec');
       try {
         const res = await fetch(state.settings.gasUrl, {
           method: 'POST',
