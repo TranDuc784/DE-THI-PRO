@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tạo Đề Thi Pro — Quản trị & Biên soạn đề thi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --sidebar-top: #1d4ed8;
+      --sidebar-bottom: #172554;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --cyan: #0ea5e9;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --purple: #8b5cf6;
+      --rose: #ef4444;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* App Shell */
+    .app { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: linear-gradient(180deg, var(--sidebar-top) 0%, var(--sidebar-bottom) 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      padding: 20px 18px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: rgba(255,255,255,0.18);
+      display: grid; place-items: center; font-weight: 800; font-size: 18px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px; }
+
+    .nav { flex: 1; overflow-y: auto; padding: 14px 12px; }
+    .nav-group { margin-bottom: 16px; }
+    .nav-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+      color: rgba(255,255,255,0.55); text-transform: uppercase;
+      padding: 0 10px 8px;
+    }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border: none; background: transparent;
+      color: rgba(255,255,255,0.88); font-size: 13.5px; font-weight: 500;
+      border-radius: 10px; cursor: pointer; text-align: left;
+      transition: background 0.15s, color 0.15s;
+      margin-bottom: 3px;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .nav-btn.active {
+      background: rgba(255,255,255,0.2);
+      color: #fff; font-weight: 600;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2);
+    }
+    .nav-dot {
+      margin-left: auto; width: 6px; height: 6px; border-radius: 50%;
+      background: #93c5fd; opacity: 0;
+    }
+    .nav-btn.active .nav-dot { opacity: 1; }
+
+    .sidebar-footer {
+      padding: 14px 18px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      font-size: 12px; color: rgba(255,255,255,0.75);
+    }
+    .sidebar-footer strong { color: #fff; display: block; margin-bottom: 2px; }
+
+    /* Main Content */
+    .main { flex: 1; margin-left: 260px; display: flex; flex-direction: column; min-width: 0; }
+
+    /* Topbar */
+    .topbar {
+      height: 64px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; position: sticky; top: 0; z-index: 30;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .menu-toggle {
+      display: none; border: 1px solid var(--border); background: var(--surface);
+      border-radius: 9px; padding: 6px 10px; cursor: pointer; font-size: 18px;
+    }
+    .page-title { font-size: 18px; font-weight: 700; }
+
+    .search-trigger {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px; min-width: 260px;
+      color: var(--muted); font-size: 13px; cursor: pointer;
+    }
+    .search-trigger kbd {
+      margin-left: auto; background: #fff; border: 1px solid var(--border);
+      border-radius: 6px; padding: 2px 6px; font-size: 11px; font-weight: 600; color: var(--muted);
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;
+      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+      cursor: pointer;
+    }
+    .status-pill.offline { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .user-chip { display: flex; align-items: center; gap: 9px; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff; font-weight: 700; font-size: 13px;
+      display: grid; place-items: center;
+    }
+    .user-name { font-size: 13px; font-weight: 600; line-height: 1.2; }
+    .user-role { font-size: 11px; color: var(--muted); }
+
+    /* Content container */
+    .content { padding: 22px 24px 40px; max-width: 1280px; width: 100%; margin: 0 auto; }
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(110deg, #1d4ed8 0%, #2563eb 55%, #0ea5e9 100%);
+      border-radius: 18px; padding: 26px 28px; color: #fff;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.22);
+      margin-bottom: 20px; position: relative; overflow: hidden;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.5px;
+      background: rgba(255,255,255,0.16); padding: 4px 10px; border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .hero h2 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+    .hero p { font-size: 14px; color: rgba(255,255,255,0.9); margin-bottom: 18px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer; transition: 0.15s;
+    }
+    .btn-white { background: #fff; color: #1d4ed8; }
+    .btn-white:hover { background: #eff6ff; }
+    .btn-glass { background: rgba(255,255,255,0.18); color: #fff; border-color: rgba(255,255,255,0.28); }
+    .btn-glass:hover { background: rgba(255,255,255,0.26); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: var(--surface-2); }
+    .btn-danger { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+
+    .hero-art {
+      width: 190px; height: 120px; border-radius: 14px;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+      display: flex; flex-direction: column; justify-content: center; padding: 14px;
+      font-size: 13px; flex-shrink: 0;
+    }
+    .hero-art .eq { font-weight: 700; opacity: 0.95; margin: 3px 0; font-family: Georgia, serif; font-style: italic; }
+
+    /* KPI Cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; display: flex; align-items: center; gap: 14px;
+      box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s, border-color 0.15s;
+    }
+    .kpi-card:hover { transform: translateY(-2px); border-color: #93c5fd; }
+    .kpi-icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+    }
+    .kpi-label { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+    .kpi-val { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+    /* Quick Actions */
+    .section-title { font-size: 15.5px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+    .quick-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; text-align: left; cursor: pointer; transition: 0.15s;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .quick-card:hover { border-color: #60a5fa; box-shadow: var(--shadow); transform: translateY(-1px); }
+    .quick-card strong { font-size: 14px; color: var(--text); }
+    .quick-card span { font-size: 12.5px; color: var(--muted); }
+
+    /* Dashboard 2-col */
+    .dash-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; box-shadow: var(--shadow);
+    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+    .card-header h3 { font-size: 15.5px; font-weight: 700; }
+    .link-btn { border: none; background: transparent; color: var(--primary); font-size: 13px; font-weight: 600; cursor: pointer; }
+
+    /* Exam list */
+    .exam-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px; border: 1px solid var(--border); border-radius: 11px;
+      margin-bottom: 10px; background: var(--surface-2);
+    }
+    .exam-item:last-child { margin-bottom: 0; }
+    .exam-info h4 { font-size: 13.5px; font-weight: 600; margin-bottom: 3px; }
+    .exam-meta { font-size: 12px; color: var(--muted); }
+    .exam-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600;
+    }
+    .badge-draft { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-ready { background: #dcfce7; color: #166534; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+
+    /* Donut Chart */
+    .donut-wrap { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 10px 0; flex-wrap: wrap; }
+    .donut-svg { width: 170px; height: 170px; transform: rotate(-90deg); }
+    .donut-container { position: relative; width: 170px; height: 170px; }
+    .donut-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; pointer-events: none;
+    }
+    .donut-center strong { font-size: 26px; font-weight: 800; line-height: 1.1; }
+    .donut-center span { font-size: 12px; color: var(--muted); }
+    .legend { display: flex; flex-direction: column; gap: 10px; min-width: 150px; }
+    .legend-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; gap: 12px; }
+    .legend-left { display: flex; align-items: center; gap: 8px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+    /* Forms & Tables */
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 12.5px; font-weight: 600; color: var(--text); }
+    .input, .select, .textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 12px; font-size: 13.5px; background: #fff; color: var(--text);
+      outline: none; transition: border-color 0.15s;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
+    .textarea { min-height: 100px; resize: vertical; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); background: var(--surface-2); }
+
+    /* Tabs / Filters */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .dropzone {
+      border: 2px dashed #93c5fd; background: #eff6ff; border-radius: 14px;
+      padding: 32px 20px; text-align: center; cursor: pointer; margin-bottom: 16px;
+    }
+    .dropzone h4 { font-size: 15px; color: #1e40af; margin-bottom: 6px; }
+    .dropzone p { font-size: 13px; color: #475569; }
+
+    /* Code block */
+    pre.code-box {
+      background: #0f172a; color: #e2e8f0; border-radius: 12px; padding: 16px;
+      overflow-x: auto; font-size: 12.5px; line-height: 1.55; max-height: 360px;
+    }
+
+    /* Modal (Ctrl+K) */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.45);
+      display: none; align-items: flex-start; justify-content: center;
+      padding-top: 90px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; width: 92%; max-width: 540px; border-radius: 16px;
+      box-shadow: 0 24px 50px rgba(15,23,42,0.22); overflow: hidden;
+    }
+    .modal-search { padding: 14px; border-bottom: 1px solid var(--border); }
+    .modal-results { max-height: 320px; overflow-y: auto; padding: 8px; }
+    .cmd-item {
+      padding: 10px 12px; border-radius: 10px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; font-size: 13.5px;
+    }
+    .cmd-item:hover { background: #eff6ff; color: var(--primary); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; background: #0f172a; color: #fff;
+      padding: 11px 16px; border-radius: 10px; font-size: 13px; font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2); display: none; z-index: 120;
+    }
+    .toast.show { display: block; animation: fadeIn 0.2s ease; }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .kpi-grid, .quick-grid { grid-template-columns: repeat(2, 1fr); }
+      .dash-grid { grid-template-columns: 1fr; }
+      .hero-art { display: none; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+      .search-trigger { min-width: auto; padding: 8px; }
+      .search-trigger span, .search-trigger kbd { display: none; }
+      .user-chip { display: none; }
+      .topbar { padding: 0 12px; gap: 8px; }
+      .page-title { font-size: 15px; }
+      .status-pill { white-space: nowrap; }
+      .form-grid { grid-template-columns: 1fr; }
+      .kpi-grid, .quick-grid { grid-template-columns: 1fr; }
+    }
+    #printArea { display: none; }
+    @media print {
+      .app, .toast, .modal-backdrop { display: none !important; }
+      #printArea { display: block; line-height: 1.7; }
+      .sidebar, .topbar, .no-print { display: none !important; }
+      .main { margin-left: 0 !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">T</div>
+        <div>
+          <div class="brand-title">TẠO ĐỀ THI PRO</div>
+          <div class="brand-sub">Quản trị &amp; Đồng bộ Drive</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <div class="nav-group">
+          <button class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')">
+            <span>📊</span> Tổng quan <span class="nav-dot"></span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">Biên soạn</div>
+          <button class="nav-btn" data-view="matrix" onclick="switchView('matrix')">
+            <span>🧮</span> Tạo ma trận đề <span class="nav-dot"></span>
+          </button>
+          <button class="nav-btn" data-view="ai-gen" onclick="switchView('ai-gen')">
+            <span>✨</span> Tạo đề thi bằng AI <span class="nav-dot"></span>
+          </button>
+          <button class="nav-btn" data-view="import" onclick="switchView('import')">
+            <span>📄</span> Tạo đề từ tài liệu <span class="nav-dot"></span>
+          </button>
+          <button class="nav-btn" data-view="clone" onclick="switchView('clone')">
+            <span>🔁</span> Tạo đề tương đương <span class="nav-dot"></span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">Quản lý</div>
+          <button class="nav-btn" data-view="bank" onclick="switchView('bank')">
+            <span>🗂️</span> Ngân hàng câu hỏi <span class="nav-dot"></span>
+          </button>
+          <button class="nav-btn" data-view="exams" onclick="switchView('exams')">
+            <span>📋</span> Quản lý đề thi <span class="nav-dot"></span>
+          </button>
+          <button class="nav-btn" data-view="qa" onclick="switchView('qa')">
+            <span>🛡️</span> Kiểm tra và thẩm định <span class="nav-dot"></span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">Hệ thống</div>
+          <button class="nav-btn" data-view="settings" onclick="switchView('settings')">
+            <span>⚙️</span> Cài đặt &amp; Google Drive <span class="nav-dot"></span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <strong>GDPT 2018 · Drive Sync</strong>
+        <span>Phiên bản v2.0 (Offline-ready)</span>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+          <div class="page-title" id="pageTitle">Tổng quan</div>
+        </div>
+
+        <button class="search-trigger" onclick="openCmd()">
+          🔍 <span>Tìm chức năng, đề thi, câu hỏi...</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+
+        <div class="topbar-right">
+          <div class="status-pill" id="driveStatus" onclick="switchView('settings')" title="Cấu hình đồng bộ Google Drive">
+            <span class="status-dot"></span> <span id="driveStatusText">Local Mode</span>
+          </div>
+          <div class="user-chip">
+            <div class="avatar" id="userAvatar">TD</div>
+            <div class="user-text">
+              <div class="user-name" id="userName">Trần Đức</div>
+              <div class="user-role" id="userRole">Quản trị viên</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. DASHBOARD -->
+        <section class="view active" id="view-dashboard">
+          <div class="hero">
+            <div>
+              <div class="hero-tag">✨ HỆ THỐNG SOẠN ĐỀ CHUẨN JSON • ĐỒNG BỘ GOOGLE DRIVE</div>
+              <h2 id="heroGreeting">Xin chào, Trần Đức!</h2>
+              <p>Hôm nay bạn muốn soạn đề kiểm tra, bóc tách tài liệu hay đồng bộ lên Google Drive?</p>
+              <div class="hero-actions">
+                <button class="btn btn-white" onclick="switchView('ai-gen')">✨ Tạo đề bằng AI →</button>
+                <button class="btn btn-glass" onclick="switchView('matrix')">🧮 Tạo ma trận</button>
+                <button class="btn btn-glass" onclick="syncToDrive()">☁️ Đồng bộ Drive</button>
+              </div>
+            </div>
+            <div class="hero-art">
+              <div class="eq">y = f(x)</div>
+              <div class="eq">a² + b² = c²</div>
+              <div class="eq">∫ f(x) dx</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card" onclick="switchView('exams')">
+              <div class="kpi-icon" style="background:#dbeafe;color:#1d4ed8;">📄</div>
+              <div>
+                <div class="kpi-label">Đề thi đã lưu</div>
+                <div class="kpi-val" id="kpiExams">0</div>
+              </div>
+            </div>
+            <div class="kpi-card" onclick="switchView('bank')">
+              <div class="kpi-icon" style="background:#ede9fe;color:#6d28d9;">❓</div>
+              <div>
+                <div class="kpi-label">Câu hỏi</div>
+                <div class="kpi-val" id="kpiQuestions">0</div>
+              </div>
+            </div>
+            <div class="kpi-card" onclick="switchView('matrix')">
+              <div class="kpi-icon" style="background:#dcfce7;color:#15803d;">🧮</div>
+              <div>
+                <div class="kpi-label">Ma trận đề</div>
+                <div class="kpi-val" id="kpiMatrices">0</div>
+              </div>
+            </div>
+            <div class="kpi-card" onclick="switchView('qa')">
+              <div class="kpi-icon" style="background:#fef3c7;color:#b45309;">📑</div>
+              <div>
+                <div class="kpi-label">Đã thẩm định</div>
+                <div class="kpi-val" id="kpiVerified">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">Thao tác nhanh</div>
+          <div class="quick-grid">
+            <button class="quick-card" onclick="switchView('import')">
+              <strong>📄 Tạo đề từ tài liệu</strong>
+              <span>Nhập JSON, TXT, Word/PDF text</span>
+            </button>
+            <button class="quick-card" onclick="switchView('clone')">
+              <strong>🔁 Tạo đề tương đương</strong>
+              <span>Nhân bản &amp; trộn mã đề mới</span>
+            </button>
+            <button class="quick-card" onclick="switchView('qa')">
+              <strong>🛡️ Thẩm định đề</strong>
+              <span>Rà soát lỗi đáp án &amp; cấu trúc</span>
+            </button>
+            <button class="quick-card" onclick="exportLatestExam()">
+              <strong>⬇️ Xuất đề gần nhất</strong>
+              <span>Tải JSON chuẩn hoặc in PDF</span>
+            </button>
+          </div>
+
+          <div class="dash-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>🕒 Đề thi gần đây</h3>
+                <button class="link-btn" onclick="switchView('exams')">Xem tất cả →</button>
+              </div>
+              <div id="recentExamsList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>📊 Cơ cấu câu hỏi</h3>
+                <span class="badge badge-blue">Theo dạng</span>
+              </div>
+              <div class="donut-wrap">
+                <div class="donut-container">
+                  <svg class="donut-svg" viewBox="0 0 180 180" id="donutSvg"></svg>
+                  <div class="donut-center">
+                    <strong id="donutTotal">0</strong>
+                    <span>câu hỏi</span>
+                  </div>
+                </div>
+                <div class="legend" id="donutLegend"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. MATRIX -->
+        <section class="view" id="view-matrix">
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-header">
+              <h3>🧮 Tạo ma trận đề thi mới</h3>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Tên ma trận</label>
+                <input class="input" id="mxName" placeholder="VD: Ma trận kiểm tra cuối HK1 - Toán 12" />
+              </div>
+              <div class="field">
+                <label>Khối / Lớp</label>
+                <input class="input" id="mxGrade" placeholder="VD: Lớp 12" value="Lớp 12" />
+              </div>
+              <div class="field">
+                <label>Thời gian làm bài (phút)</label>
+                <input class="input" type="number" id="mxDuration" value="90" />
+              </div>
+              <div class="field">
+                <label>Trắc nghiệm (4 lựa chọn)</label>
+                <input class="input" type="number" id="mxMcq" value="12" min="0" />
+              </div>
+              <div class="field">
+                <label>Đúng / Sai</label>
+                <input class="input" type="number" id="mxTf" value="4" min="0" />
+              </div>
+              <div class="field">
+                <label>Trả lời ngắn</label>
+                <input class="input" type="number" id="mxShort" value="4" min="0" />
+              </div>
+              <div class="field">
+                <label>Tự luận</label>
+                <input class="input" type="number" id="mxEssay" value="2" min="0" />
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="saveMatrix()">💾 Lưu ma trận đề</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Danh sách ma trận đã lưu</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Tên ma trận</th><th>Khối</th><th>Cơ cấu câu</th><th>Thời gian</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody id="matrixTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. AI GEN -->
+        <section class="view" id="view-ai-gen">
+          <div class="card">
+            <div class="card-header">
+              <h3>✨ Tạo đề thi bằng AI (theo Ma trận JSON)</h3>
+              <span class="badge badge-blue">Gemini Ready</span>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Tên đề thi</label>
+                <input class="input" id="aiExamTitle" placeholder="VD: Đề kiểm tra cuối kỳ I - Mã 001" />
+              </div>
+              <div class="field">
+                <label>Chọn ma trận áp dụng</label>
+                <select class="select" id="aiMatrixSelect"></select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Yêu cầu nội dung / Chủ đề bổ sung (Prompt)</label>
+              <textarea class="textarea" id="aiPrompt" placeholder="VD: Tập trung vào hàm số, nguyên hàm - tích phân và hình học không gian. Mức độ 40% Nhận biết, 30% Thông hiểu, 30% Vận dụng."></textarea>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="generateExamMock()">✨ Sinh đề ngay (Từ ngân hàng / Mẫu)</button>
+              <button class="btn btn-outline" onclick="copyAiPrompt()">📋 Copy Prompt chuẩn JSON cho Gemini</button>
+            </div>
+            <div id="aiResultBox" style="margin-top:16px;"></div>
+          </div>
+        </section>
+
+        <!-- 4. IMPORT -->
+        <section class="view" id="view-import">
+          <div class="card">
+            <div class="card-header"><h3>📄 Tải đề từ tài liệu (.json / .txt)</h3></div>
+            <div class="dropzone" onclick="document.getElementById('fileInput').click()">
+              <h4>Nhấn để chọn file JSON đề thi hoặc văn bản thô (.txt)</h4>
+              <p>Hỗ trợ nhập trực tiếp file JSON chuẩn hoặc dán nội dung câu hỏi để tách tự động.</p>
+              <input type="file" id="fileInput" accept=".json,.txt" style="display:none" onchange="handleFileImport(event)" />
+            </div>
+
+            <div class="field">
+              <label>Hoặc dán nhanh nội dung JSON / văn bản câu hỏi vào đây:</label>
+              <textarea class="textarea" id="importText" style="min-height:150px;" placeholder='Ví dụ JSON: [{"type":"mcq","prompt":"1 + 1 = ?","options":["1","2","3","4"],"answer":"B"}]'></textarea>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="parseAndImportText()">⬆️ Nhập vào Ngân hàng &amp; Tạo đề</button>
+              <button class="btn btn-outline" onclick="loadSampleJsonImport()">Dán JSON mẫu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. CLONE -->
+        <section class="view" id="view-clone">
+          <div class="card">
+            <div class="card-header"><h3>🔁 Tạo đề tương đương (Trộn &amp; Nhân bản mã đề)</h3></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Chọn đề gốc</label>
+                <select class="select" id="cloneSourceSelect"></select>
+              </div>
+              <div class="field">
+                <label>Mã đề mới</label>
+                <input class="input" id="cloneCode" value="002" placeholder="VD: 002, 003..." />
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="cloneExam()">🔁 Tạo đề tương đương &amp; Xáo trộn thứ tự</button>
+          </div>
+        </section>
+
+        <!-- 6. BANK -->
+        <section class="view" id="view-bank">
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-header"><h3>➕ Thêm nhanh câu hỏi vào ngân hàng</h3></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Dạng câu hỏi</label>
+                <select class="select" id="qType">
+                  <option value="mcq">Trắc nghiệm</option>
+                  <option value="tf">Đúng / Sai</option>
+                  <option value="short">Trả lời ngắn</option>
+                  <option value="essay">Tự luận</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Đáp án đúng</label>
+                <input class="input" id="qAnswer" placeholder="VD: A, Đúng, 42..." />
+              </div>
+            </div>
+            <div class="field">
+              <label>Nội dung câu hỏi</label>
+              <input class="input" id="qPrompt" placeholder="Nhập nội dung câu hỏi..." />
+            </div>
+            <button class="btn btn-primary" onclick="addQuestion()">💾 Thêm câu hỏi</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>🗂️ Danh sách câu hỏi</h3></div>
+            <div class="filter-bar">
+              <select class="select" style="width:auto;" id="bankFilterType" onchange="renderBank()">
+                <option value="all">Tất cả dạng</option>
+                <option value="mcq">Trắc nghiệm</option>
+                <option value="tf">Đúng / Sai</option>
+                <option value="short">Trả lời ngắn</option>
+                <option value="essay">Tự luận</option>
+              </select>
+              <input class="input" style="max-width:260px;" id="bankSearch" placeholder="Tìm nội dung câu hỏi..." oninput="renderBank()" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Mã</th><th>Dạng</th><th>Nội dung</th><th>Đáp án</th><th>Xóa</th></tr>
+                </thead>
+                <tbody id="bankTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. EXAMS -->
+        <section class="view" id="view-exams">
+          <div class="card">
+            <div class="card-header">
+              <h3>📋 Quản lý toàn bộ đề thi</h3>
+              <button class="btn btn-outline btn-sm" onclick="exportAllBackup()">💾 Sao lưu toàn bộ JSON</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Tên đề thi</th><th>Mã đề</th><th>Số câu / Thời gian</th><th>Trạng thái</th><th>Cập nhật</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody id="examsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. QA -->
+        <section class="view" id="view-qa">
+          <div class="card">
+            <div class="card-header">
+              <h3>🛡️ Kiểm tra và thẩm định tự động</h3>
+              <button class="btn btn-primary btn-sm" onclick="runQaCheck()">🔍 Chạy rà soát</button>
+            </div>
+            <div id="qaOutput">
+              <p style="color:var(--muted);font-size:13.5px;">Nhấn "Chạy rà soát" để kiểm tra đề thiếu câu hỏi, câu hỏi thiếu đáp án, hoặc nội dung bị trùng lặp.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. SETTINGS & GOOGLE DRIVE -->
+        <section class="view" id="view-settings">
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-header"><h3>☁️ Kết nối Google Drive (qua Google Apps Script)</h3></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Web App URL (Apps Script deployment)</label>
+                <input class="input" id="cfgGasUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+              </div>
+              <div class="field">
+                <label>Mã PIN / Token bảo mật</label>
+                <input class="input" id="cfgGasToken" type="password" placeholder="Nhập token bảo mật tự đặt" />
+              </div>
+              <div class="field">
+                <label>Tên hiển thị</label>
+                <input class="input" id="cfgUserName" value="Trần Đức" />
+              </div>
+              <div class="field">
+                <label>Vai trò</label>
+                <input class="input" id="cfgUserRole" value="Quản trị viên" />
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="saveSettings()">💾 Lưu cấu hình</button>
+              <button class="btn btn-outline" onclick="syncToDrive()">☁️ Đẩy dữ liệu lên Drive</button>
+              <button class="btn btn-outline" onclick="pullFromDrive()">⬇️ Tải dữ liệu từ Drive</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>🧩 Mã nguồn Google Apps Script (Code.gs) mẫu</h3>
+              <button class="btn btn-outline btn-sm" onclick="copyGasCode()">📋 Copy Code.gs</button>
+            </div>
+            <pre class="code-box" id="gasCodeBox">const FOLDER_NAME = 'TaoDeThiPro_Data';
+const SECRET_TOKEN = 'DOI_MA_TOKEN_CUA_BAN';
+
+function getOrCreateFolder(name) {
+  const it = DriveApp.getFoldersByName(name);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(name);
+}
+
+function doGet(e) {
+  if (e.parameter.token !== SECRET_TOKEN) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Unauthorized' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  const folder = getOrCreateFolder(FOLDER_NAME);
+  const files = folder.getFilesByName('db_index.json');
+  const data = files.hasNext() ? files.next().getBlob().getDataAsString() : '{}';
+  return ContentService.createTextOutput(data).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const body = JSON.parse(e.postData.contents || '{}');
+  if (body.token !== SECRET_TOKEN) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Unauthorized' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  const folder = getOrCreateFolder(FOLDER_NAME);
+  const filename = body.filename || 'db_index.json';
+  const content = JSON.stringify(body.payload || {}, null, 2);
+  const existing = folder.getFilesByName(filename);
+  if (existing.hasNext()) {
+    existing.next().setContent(content);
+  } else {
+    folder.createFile(filename, content, MimeType.PLAIN_TEXT);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, updatedAt: new Date().toISOString() }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Ctrl+K Command Palette -->
+  <div class="modal-backdrop" id="cmdModal" onclick="if(event.target===this) closeCmd()">
+    <div class="modal">
+      <div class="modal-search">
+        <input class="input" id="cmdInput" placeholder="Gõ để tìm chức năng hoặc đề thi..." oninput="renderCmdList()" />
+      </div>
+      <div class="modal-results" id="cmdResults"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div id="printArea"></div>
+
+  <script>
+    const STORAGE_KEY = 'taodethipro_state_v2';
+    const TYPE_META = {
+      mcq: { label: 'Trắc nghiệm', color: '#2563eb' },
+      tf: { label: 'Đúng / Sai', color: '#10b981' },
+      short: { label: 'Trả lời ngắn', color: '#8b5cf6' },
+      essay: { label: 'Tự luận', color: '#f59e0b' }
+    };
+
+    const defaultState = {
+      settings: { gasUrl: '', gasToken: '', userName: 'Trần Đức', userRole: 'Quản trị viên' },
+      matrices: [
+        { id: 'mx-1', name: 'Ma trận kiểm tra cuối HK1 - Toán 12', grade: 'Lớp 12', duration: 90, mcq: 12, tf: 4, short: 4, essay: 2 },
+        { id: 'mx-2', name: 'Ma trận kiểm tra giữa HK1 - Toán 10', grade: 'Lớp 10', duration: 60, mcq: 15, tf: 3, short: 2, essay: 1 }
+      ],
+      questions: [
+        { id: 'q-1', type: 'mcq', prompt: 'Đạo hàm của hàm số y = x³ - 3x là gì?', answer: 'A' },
+        { id: 'q-2', type: 'mcq', prompt: 'Tập xác định của hàm số y = ln(x - 1) là:', answer: 'B' },
+        { id: 'q-3', type: 'tf', prompt: 'Hàm số y = eˣ luôn đồng biến trên ℝ.', answer: 'Đúng' },
+        { id: 'q-4', type: 'short', prompt: 'Tính giá trị tích phân từ 0 đến 2 của 2x dx.', answer: '4' },
+        { id: 'q-5', type: 'essay', prompt: 'Giải phương trình mũ 2^(x+1) = 16 và trình bày các bước.', answer: 'x = 3' }
+      ],
+      exams: [
+        { id: 'ex-1', title: 'Đề kiểm tra cuối HKI - Toán 12 (PL2)', code: '001', grade: 'Lớp 12', duration: 90, status: 'draft', updatedAt: '28/12/2026', questionIds: ['q-1','q-2','q-3','q-4','q-5'] },
+        { id: 'ex-2', title: 'Đề kiểm tra TOÁN 10 - Cuối HKI (2026-2027)', code: '001', grade: 'Lớp 10', duration: 90, status: 'draft', updatedAt: '28/12/2026', questionIds: ['q-1','q-3','q-4'] },
+        { id: 'ex-3', title: 'Đề kiểm tra Học kỳ I - Toán 12', code: '002', grade: 'Lớp 12', duration: 90, status: 'ready', updatedAt: '27/12/2026', questionIds: ['q-2','q-3','q-5'] }
+      ]
+    };
+
+    let state = loadState();
+
+    function uid(p) { return p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+    // Làm sạch dữ liệu từ máy, file hoặc Drive trước khi đưa lên màn hình
+    function clean(d) {
+      const base = JSON.parse(JSON.stringify(defaultState));
+      const id = v => String(v ?? '').replace(/[^\w-]/g, '');
+      const txt = v => String(v ?? '').replace(/[<>"'&]/g, '');
+      const num = v => Math.max(0, parseInt(v, 10) || 0);
+      const arr = (v, def) => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : def;
+      return {
+        settings: { ...base.settings, ...(d && d.settings) },
+        matrices: arr(d?.matrices, base.matrices).map(m => ({ ...m, id: id(m.id), name: String(m.name ?? ''), grade: txt(m.grade), duration: num(m.duration), mcq: num(m.mcq), tf: num(m.tf), short: num(m.short), essay: num(m.essay) })),
+        questions: arr(d?.questions, base.questions).map(q => ({ ...q, id: id(q.id), type: Object.keys(TYPE_META).includes(q.type) ? q.type : 'mcq', prompt: String(q.prompt ?? ''), answer: String(q.answer ?? ''), options: Array.isArray(q.options) ? q.options.map(String) : [] })),
+        exams: arr(d?.exams, base.exams).map(e => ({ ...e, id: id(e.id), title: String(e.title ?? ''), code: txt(e.code), grade: txt(e.grade), duration: num(e.duration), updatedAt: txt(e.updatedAt), questionIds: Array.isArray(e.questionIds) ? e.questionIds.map(id) : [] }))
+      };
+    }
+    function loadState() {
+      try { return clean(JSON.parse(localStorage.getItem(STORAGE_KEY))); }
+      catch { return clean(null); }
+    }
+
+    function saveState() {
+      state = clean(state);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch { alert('Trình duyệt không lưu được dữ liệu. Hãy tải bản sao lưu JSON.'); }
+      renderAll();
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function todayStr() {
+      const d = new Date();
+      return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear();
+    }
+
+    function switchView(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('view-' + viewId);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewId));
+      const labels = {
+        dashboard: 'Tổng quan', matrix: 'Tạo ma trận đề', 'ai-gen': 'Tạo đề thi bằng AI',
+        import: 'Tạo đề từ tài liệu', clone: 'Tạo đề tương đương', bank: 'Ngân hàng câu hỏi',
+        exams: 'Quản lý đề thi', qa: 'Kiểm tra và thẩm định', settings: 'Cài đặt & Google Drive'
+      };
+      document.getElementById('pageTitle').textContent = labels[viewId] || 'Tổng quan';
+      document.getElementById('sidebar').classList.remove('open');
+      renderAll();
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    function renderAll() {
+      // User & status
+      const name = state.settings.userName || 'Trần Đức';
+      document.getElementById('userName').textContent = name;
+      document.getElementById('userRole').textContent = state.settings.userRole || 'Quản trị viên';
+      document.getElementById('heroGreeting').textContent = 'Xin chào, ' + name + '!';
+      document.getElementById('userAvatar').textContent = name.split(' ').slice(-2).map(s => s[0]).join('').toUpperCase();
+
+      const pill = document.getElementById('driveStatus');
+      const hasGas = Boolean(state.settings.gasUrl && state.settings.gasUrl.trim());
+      pill.classList.toggle('offline', !hasGas);
+      document.getElementById('driveStatusText').textContent = hasGas ? 'Drive Ready' : 'Local Mode';
+
+      // KPIs
+      document.getElementById('kpiExams').textContent = state.exams.length;
+      document.getElementById('kpiQuestions').textContent = state.questions.length;
+      document.getElementById('kpiMatrices').textContent = state.matrices.length;
+      document.getElementById('kpiVerified').textContent = state.exams.filter(e => e.status === 'ready').length;
+
+      // Recent exams
+      const recent = document.getElementById('recentExamsList');
+      recent.innerHTML = state.exams.slice(0, 4).map(ex => `
+        <div class="exam-item">
+          <div class="exam-info">
+            <h4>${escapeHtml(ex.title)}</h4>
+            <div class="exam-meta">Mã ${ex.code} · ${ex.grade} · ${ex.questionIds.length} câu · ${ex.duration} phút</div>
+          </div>
+          <div class="exam-actions">
+            <span class="badge ${ex.status==='ready'?'badge-ready':'badge-draft'}">${ex.status==='ready'?'Đã thẩm định':'Bản nháp'}</span>
+            <button class="btn btn-outline btn-sm" onclick="downloadExamJson('${ex.id}')">⬇️</button>
+          </div>
+        </div>
+      `).join('') || '<p style="color:var(--muted);font-size:13px;">Chưa có đề thi nào.</p>';
+
+      renderDonut();
+      renderMatrices();
+      renderBank();
+      renderExamsTable();
+      renderSelects();
+      if (!renderAll.filled) {
+        for (const [el, k] of [['cfgGasUrl','gasUrl'],['cfgGasToken','gasToken'],['cfgUserName','userName'],['cfgUserRole','userRole']]) document.getElementById(el).value = state.settings[k] || '';
+        renderAll.filled = true;
+      }
+    }
+
+    function renderDonut() {
+      const counts = { mcq: 0, tf: 0, short: 0, essay: 0 };
+      state.questions.forEach(q => { if (counts[q.type] !== undefined) counts[q.type]++; });
+      const total = state.questions.length || 1;
+      document.getElementById('donutTotal').textContent = state.questions.length;
+
+      const r = 64, c = 2 * Math.PI * r;
+      let offset = 0;
+      const svg = document.getElementById('donutSvg');
+      let circles = `<circle cx="90" cy="90" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="24"></circle>`;
+      let legendHtml = '';
+
+      Object.keys(TYPE_META).forEach(k => {
+        const val = counts[k];
+        const frac = val / total;
+        const dash = frac * c;
+        if (val > 0) {
+          circles += `<circle cx="90" cy="90" r="${r}" fill="none" stroke="${TYPE_META[k].color}" stroke-width="24" stroke-dasharray="${dash} ${c}" stroke-dashoffset="${-offset}"></circle>`;
+          offset += dash;
+        }
+        legendHtml += `
+          <div class="legend-row">
+            <div class="legend-left"><span class="legend-dot" style="background:${TYPE_META[k].color}"></span><span>${TYPE_META[k].label}</span></div>
+            <strong>${val}</strong>
+          </div>`;
+      });
+      svg.innerHTML = circles;
+      document.getElementById('donutLegend').innerHTML = legendHtml;
+    }
+
+    function renderMatrices() {
+      document.getElementById('matrixTableBody').innerHTML = state.matrices.map(m => `
+        <tr>
+          <td><strong>${escapeHtml(m.name)}</strong></td>
+          <td>${escapeHtml(m.grade)}</td>
+          <td>TN:${m.mcq} · Đ/S:${m.tf} · TLN:${m.short} · TL:${m.essay}</td>
+          <td>${m.duration} phút</td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteMatrix('${m.id}')">Xóa</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderSelects() {
+      const fill = (elId, list, label) => {
+        const el = document.getElementById(elId), old = el.value;
+        el.innerHTML = list.map(x => `<option value="${x.id}">${escapeHtml(label(x))}</option>`).join('');
+        if (list.some(x => x.id === old)) el.value = old;
+      };
+      fill('aiMatrixSelect', state.matrices, m => m.name);
+      fill('cloneSourceSelect', state.exams, e => `${e.title} (Mã ${e.code})`);
+    }
+
+    function renderBank() {
+      const fType = document.getElementById('bankFilterType').value;
+      const qStr = (document.getElementById('bankSearch').value || '').toLowerCase();
+      const filtered = state.questions.filter(q =>
+        (fType === 'all' || q.type === fType) &&
+        q.prompt.toLowerCase().includes(qStr)
+      );
+      document.getElementById('bankTableBody').innerHTML = filtered.map(q => `
+        <tr>
+          <td>${q.id}</td>
+          <td><span class="badge badge-blue">${TYPE_META[q.type]?.label || q.type}</span></td>
+          <td>${escapeHtml(q.prompt)}</td>
+          <td><strong>${escapeHtml(q.answer || '')}</strong></td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteQuestion('${q.id}')">Xóa</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" style="color:var(--muted);">Không tìm thấy câu hỏi phù hợp.</td></tr>';
+    }
+
+    function renderExamsTable() {
+      document.getElementById('examsTableBody').innerHTML = state.exams.map(e => `
+        <tr>
+          <td><strong>${escapeHtml(e.title)}</strong></td>
+          <td>${e.code}</td>
+          <td>${e.questionIds.length} câu · ${e.duration}p</td>
+          <td><span class="badge ${e.status==='ready'?'badge-ready':'badge-draft'}">${e.status==='ready'?'Đã thẩm định':'Bản nháp'}</span></td>
+          <td>${e.updatedAt}</td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="toggleExamStatus('${e.id}')">Đổi trạng thái</button>
+            <button class="btn btn-outline btn-sm" onclick="downloadExamJson('${e.id}')">Tải JSON</button>
+            <button class="btn btn-outline btn-sm" onclick="printExam('${e.id}')">In đề</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteExam('${e.id}')">Xóa</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function saveMatrix() {
+      const name = document.getElementById('mxName').value.trim();
+      if (!name) return toast('Vui lòng nhập tên ma trận!');
+      state.matrices.unshift({
+        id: 'mx-' + Date.now(),
+        name,
+        grade: document.getElementById('mxGrade').value.trim() || 'Lớp 12',
+        duration: Number(document.getElementById('mxDuration').value) || 90,
+        mcq: Number(document.getElementById('mxMcq').value) || 0,
+        tf: Number(document.getElementById('mxTf').value) || 0,
+        short: Number(document.getElementById('mxShort').value) || 0,
+        essay: Number(document.getElementById('mxEssay').value) || 0
+      });
+      document.getElementById('mxName').value = '';
+      saveState();
+      toast('Đã lưu ma trận đề mới!');
+    }
+
+    function deleteMatrix(id) {
+      if (!confirm('Xóa mục này?')) return;
+      state.matrices = state.matrices.filter(m => m.id !== id);
+      saveState();
+      toast('Đã xóa ma trận.');
+    }
+
+    function addQuestion() {
+      const prompt = document.getElementById('qPrompt').value.trim();
+      if (!prompt) return toast('Vui lòng nhập nội dung câu hỏi!');
+      state.questions.unshift({
+        id: uid('q'),
+        type: document.getElementById('qType').value,
+        prompt,
+        answer: document.getElementById('qAnswer').value.trim()
+      });
+      document.getElementById('qPrompt').value = '';
+      document.getElementById('qAnswer').value = '';
+      saveState();
+      toast('Đã thêm câu hỏi vào ngân hàng!');
+    }
+
+    function deleteQuestion(id) {
+      if (!confirm('Xóa câu hỏi này khỏi ngân hàng và các đề?')) return;
+      state.exams.forEach(e => e.questionIds = e.questionIds.filter(q => q !== id));
+      state.questions = state.questions.filter(q => q.id !== id);
+      saveState();
+      toast('Đã xóa câu hỏi.');
+    }
+
+    function generateExamMock() {
+      const mx = state.matrices.find(m => m.id === document.getElementById('aiMatrixSelect').value);
+      if (!mx) return toast('Hãy tạo ma trận trước!');
+      const qIds = [], missing = [];
+      for (const t of Object.keys(TYPE_META)) {
+        const pool = shuffle(state.questions.filter(q => q.type === t)).slice(0, mx[t]);
+        qIds.push(...pool.map(q => q.id));
+        if (pool.length < mx[t]) missing.push(`${TYPE_META[t].label}: thiếu ${mx[t] - pool.length}`);
+      }
+      if (!qIds.length) return toast('Ngân hàng chưa có câu hỏi phù hợp ma trận.');
+      const title = document.getElementById('aiExamTitle').value.trim() || 'Đề kiểm tra mới';
+      const code = String(state.exams.length + 1).padStart(3, '0');
+      state.exams.unshift({ id: uid('ex'), title, code, grade: mx.grade, duration: mx.duration, status: 'draft', updatedAt: todayStr(), questionIds: qIds });
+      saveState();
+      document.getElementById('aiResultBox').textContent = `Đã tạo đề "${title}" (mã ${code}) gồm ${qIds.length} câu.` + (missing.length ? ' ' + missing.join('; ') + '.' : '');
+    }
+    function shuffle(a) {
+      a = [...a];
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    }
+
+    function copyAiPrompt() {
+      const mx = state.matrices.find(m => m.id === document.getElementById('aiMatrixSelect').value);
+      const extra = document.getElementById('aiPrompt').value.trim();
+      const prompt = `Hãy tạo đề thi dưới dạng mảng JSON chuẩn gồm các trường {type: "mcq"|"tf"|"short"|"essay", prompt, options, answer} theo ma trận: ${JSON.stringify(mx)}. Yêu cầu thêm: ${extra || 'Bám sát chương trình'}.`;
+      navigator.clipboard?.writeText(prompt);
+      toast('Đã copy Prompt chuẩn JSON cho Gemini!');
+    }
+
+    function loadSampleJsonImport() {
+      document.getElementById('importText').value = JSON.stringify([
+        { type: 'mcq', prompt: 'Giá trị của sin(π/2) bằng bao nhiêu?', answer: '1' },
+        { type: 'tf', prompt: 'Số 2 là số nguyên tố chẵn duy nhất.', answer: 'Đúng' }
+      ], null, 2);
+    }
+
+    function handleFileImport(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('importText').value = reader.result;
+        toast('Đã đọc file ' + file.name);
+      };
+      reader.readAsText(file);
+    }
+
+    function parseText(raw) {
+      if (/^[\[{]/.test(raw)) {
+        const p = JSON.parse(raw), list = Array.isArray(p) ? p : p.questions;
+        if (!Array.isArray(list)) throw new Error();
+        return list.filter(x => x && x.prompt);
+      }
+      const blocks = /^Câu\s*\d+/im.test(raw) ? raw.split(/^(?=Câu\s*\d+)/im).filter(b => /^Câu/i.test(b)) : raw.split(/\n+/);
+      return blocks.map(b => {
+        const answer = (b.match(/Đáp án\s*[:.]\s*(.+)/i) || [])[1] || '';
+        const parts = b.replace(/Đáp án\s*[:.].*/i, '').split(/(?:^|\s)(?=[A-D][.)]\s)/m).map(x => x.trim()).filter(Boolean);
+        return { type: parts.length > 1 ? 'mcq' : 'short', prompt: (parts[0] || '').replace(/^Câu\s*\d+\s*[:.)]?\s*/i, ''), options: parts.slice(1).map(o => o.slice(2).trim()), answer: answer.trim() };
+      }).filter(q => q.prompt);
+    }
+    function parseAndImportText() {
+      const raw = document.getElementById('importText').value.trim().normalize('NFC');
+      let items = [];
+      try { items = parseText(raw); }
+      catch { return toast('JSON bị lỗi cú pháp, chưa nhập câu nào.'); }
+      if (!items.length) return toast('Không tìm thấy câu hỏi nào.');
+      const added = items.map(it => ({ ...it, id: uid('q') }));
+      state.questions.unshift(...added);
+      state.exams.unshift({ id: uid('ex'), title: 'Đề nhập từ tài liệu (' + todayStr() + ')', code: 'IMP', grade: 'Chung', duration: 60, status: 'draft', updatedAt: todayStr(), questionIds: added.map(q => q.id) });
+      document.getElementById('importText').value = '';
+      document.getElementById('fileInput').value = '';
+      saveState();
+      toast(`Đã nhập ${added.length} câu hỏi và tạo đề nháp!`);
+    }
+
+    function cloneExam() {
+      const src = state.exams.find(e => e.id === document.getElementById('cloneSourceSelect').value);
+      if (!src) return toast('Chưa chọn đề gốc!');
+      const shuffled = shuffle(src.questionIds);
+      state.exams.unshift({
+        ...src,
+        id: 'ex-' + Date.now(),
+        title: src.title + ' (Bản tương đương)',
+        code: document.getElementById('cloneCode').value.trim() || '002',
+        status: 'draft',
+        updatedAt: todayStr(),
+        questionIds: shuffled
+      });
+      saveState();
+      toast('Đã nhân bản & trộn thứ tự đề thi!');
+    }
+
+    function toggleExamStatus(id) {
+      const ex = state.exams.find(e => e.id === id);
+      if (ex) { ex.status = ex.status === 'ready' ? 'draft' : 'ready'; ex.updatedAt = todayStr(); saveState(); }
+    }
+
+    function deleteExam(id) {
+      if (!confirm('Xóa mục này?')) return;
+      state.exams = state.exams.filter(e => e.id !== id);
+      saveState();
+      toast('Đã xóa đề thi.');
+    }
+
+    function downloadJson(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function downloadExamJson(id) {
+      const ex = state.exams.find(e => e.id === id);
+      if (!ex) return;
+      const questions = ex.questionIds.map(qid => state.questions.find(q => q.id === qid)).filter(Boolean);
+      downloadJson({ ...ex, questions }, `de-thi-${ex.code}.json`);
+      toast('Đã tải xuống JSON đề thi!');
+    }
+
+    function printExam(id) {
+      const ex = state.exams.find(e => e.id === id);
+      const qs = ex.questionIds.map(i => state.questions.find(q => q.id === i)).filter(Boolean);
+      document.getElementById('printArea').innerHTML = `<h2>${escapeHtml(ex.title)}</h2><p>Mã đề ${ex.code}. Thời gian: ${ex.duration} phút.</p>` +
+        qs.map((q, i) => `<p><b>Câu ${i + 1}.</b> ${escapeHtml(q.prompt)}</p>` + (q.options || []).map((o, j) => `<p>${'ABCDEF'[j]}. ${escapeHtml(o)}</p>`).join('')).join('');
+      window.print();
+    }
+
+    function exportLatestExam() {
+      if (!state.exams.length) return toast('Chưa có đề thi nào.');
+      downloadExamJson(state.exams[0].id);
+    }
+
+    function withoutSecrets() { const { settings, ...data } = state; return data; }
+
+    function exportAllBackup() {
+      downloadJson(withoutSecrets(), 'taodethipro-backup.json');
+      toast('Đã xuất bản sao lưu toàn bộ!');
+    }
+
+    function runQaCheck() {
+      const noAns = state.questions.filter(q => !q.answer || !q.answer.trim());
+      const emptyExams = state.exams.filter(e => !e.questionIds || e.questionIds.length === 0);
+      const seen = new Set(), dupes = [];
+      state.questions.forEach(q => {
+        const key = q.prompt.trim().toLowerCase();
+        if (seen.has(key)) dupes.push(q);
+        seen.add(key);
+      });
+      document.getElementById('qaOutput').innerHTML = `
+        <div class="exam-item"><div><h4>Câu hỏi thiếu đáp án</h4><div class="exam-meta">Cần bổ sung để chấm/xuất đáp án tự động</div></div><span class="badge ${noAns.length?'badge-draft':'badge-ready'}">${noAns.length} câu</span></div>
+        <div class="exam-item"><div><h4>Câu hỏi trùng nội dung</h4><div class="exam-meta">Phát hiện lặp chính xác văn bản</div></div><span class="badge ${dupes.length?'badge-draft':'badge-ready'}">${dupes.length} câu</span></div>
+        <div class="exam-item"><div><h4>Đề thi rỗng</h4><div class="exam-meta">Đề chưa gắn câu hỏi nào</div></div><span class="badge ${emptyExams.length?'badge-draft':'badge-ready'}">${emptyExams.length} đề</span></div>
+      `;
+      toast('Đã hoàn tất rà soát thẩm định!');
+    }
+
+    function saveSettings() {
+      state.settings = {
+        gasUrl: document.getElementById('cfgGasUrl').value.trim(),
+        gasToken: document.getElementById('cfgGasToken').value.trim(),
+        userName: document.getElementById('cfgUserName').value.trim() || 'Trần Đức',
+        userRole: document.getElementById('cfgUserRole').value.trim() || 'Quản trị viên'
+      };
+      saveState();
+      toast('Đã lưu cấu hình!');
+    }
+
+    async function syncToDrive() {
+      saveSettings();
+      if (!state.settings.gasUrl) return toast('Hãy nhập Web App URL trong mục Cài đặt & Google Drive!');
+      try {
+        const res = await fetch(state.settings.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ token: state.settings.gasToken, filename: 'db_index.json', payload: withoutSecrets() })
+        });
+        const data = await res.json();
+        toast(data.ok ? 'Đã đồng bộ lên Google Drive!' : 'Lỗi đồng bộ: ' + (data.error || ''));
+      } catch (err) {
+        toast('Không kết nối được Apps Script (kiểm tra URL/CORS).');
+      }
+    }
+
+    async function pullFromDrive() {
+      saveSettings();
+      if (!state.settings.gasUrl) return toast('Hãy nhập Web App URL trong mục Cài đặt & Google Drive!');
+      try {
+        const url = `${state.settings.gasUrl}?token=${encodeURIComponent(state.settings.gasToken)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.exams) { if (!confirm('Dữ liệu trên Drive sẽ ghi đè dữ liệu trên máy này. Tiếp tục?')) return; state = { ...data, settings: state.settings }; saveState(); toast('Đã tải dữ liệu từ Google Drive!'); }
+        else toast('File db_index.json trên Drive đang trống hoặc sai token.');
+      } catch {
+        toast('Lỗi tải dữ liệu từ Google Drive.');
+      }
+    }
+
+    function copyGasCode() {
+      navigator.clipboard?.writeText(document.getElementById('gasCodeBox').textContent);
+      toast('Đã copy mã Code.gs!');
+    }
+
+    // Ctrl+K Command Palette
+    const cmds = [
+      { label: 'Tổng quan', action: () => switchView('dashboard') },
+      { label: 'Tạo ma trận đề', action: () => switchView('matrix') },
+      { label: 'Tạo đề thi bằng AI', action: () => switchView('ai-gen') },
+      { label: 'Tạo đề từ tài liệu', action: () => switchView('import') },
+      { label: 'Tạo đề tương đương', action: () => switchView('clone') },
+      { label: 'Ngân hàng câu hỏi', action: () => switchView('bank') },
+      { label: 'Quản lý đề thi', action: () => switchView('exams') },
+      { label: 'Kiểm tra và thẩm định', action: () => switchView('qa') },
+      { label: 'Cài đặt & Google Drive', action: () => switchView('settings') }
+    ];
+
+    function openCmd() {
+      document.getElementById('cmdModal').classList.add('open');
+      const inp = document.getElementById('cmdInput');
+      inp.value = '';
+      inp.focus();
+      renderCmdList();
+    }
+    function closeCmd() { document.getElementById('cmdModal').classList.remove('open'); }
+    function renderCmdList() {
+      const q = document.getElementById('cmdInput').value.toLowerCase();
+      const hits = cmds.filter(c => c.label.toLowerCase().includes(q));
+      document.getElementById('cmdResults').innerHTML = hits.map((c, i) =>
+        `<div class="cmd-item" onclick="closeCmd(); cmds[${cmds.indexOf(c)}].action();"><span>${c.label}</span><span style="font-size:11px;color:var(--muted);">Mở →</span></div>`
+      ).join('') || '<div style="padding:12px;color:var(--muted);font-size:13px;">Không có kết quả</div>';
+    }
+
+    window.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+      if (e.key === 'Escape') closeCmd();
+    });
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    document.querySelector('.main').addEventListener('click', e => {
+      if (!e.target.closest('.menu-toggle')) document.getElementById('sidebar').classList.remove('open');
+    });
+    document.getElementById('cmdInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.querySelector('.cmd-item')?.click(); });
+    renderAll();
+  </script>
+</body>
+</html>
